@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function daDangNhap() {
+      return request.auth != null;
+    }
+
+    function laNhanVien() {
+      return daDangNhap()
+        && exists(/databases/$(database)/documents/nhanVien/$(request.auth.uid));
+    }
+
+    // Danh sách nhân viên chỉ tạo được trong Firebase Console.
+    match /nhanVien/{uid} {
+      allow get: if daDangNhap() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Hồ sơ khách: chỉ tạo một lần, không sửa được ngày sinh để nhận ưu đãi.
+    match /nguoiDung/{uid} {
+      allow get: if daDangNhap() && request.auth.uid == uid;
+      allow create: if daDangNhap() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['hoTen', 'ngaySinh'])
+        && request.resource.data.hoTen is string
+        && request.resource.data.ngaySinh.matches('[0-9]{2}/[0-9]{2}/[0-9]{4}');
+    }
+
+    // Thực đơn: ai đăng nhập cũng xem được, chỉ nhân viên được sửa.
+    match /doUong/{id} {
+      allow read: if daDangNhap();
+      allow write: if laNhanVien();
+    }
+
+    match /donHang/{ma} {
+      function laChuDon() {
+        return daDangNhap() && resource.data.uid == request.auth.uid;
+      }
+
+      function chiDoiTrangThai() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['trangThai']);
+      }
+
+      function doi(tu, den) {
+        return resource.data.trangThai == tu
+          && request.resource.data.trangThai == den;
+      }
+
+      // Khách chỉ đọc được đơn của mình, nhân viên đọc được mọi đơn.
+      allow read: if laChuDon() || laNhanVien();
+
+      // Đơn mới phải đứng tên người đặt và bắt đầu từ Chờ xác nhận.
+      allow create: if daDangNhap()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.trangThai == 'choXacNhan'
+        && request.resource.data.thoiGianDat == request.time
+        && request.resource.data.tongTien is int
+        && request.resource.data.tongTien > 0
+        && request.resource.data.giamGia is int
+        && request.resource.data.giamGia >= 0
+        && request.resource.data.loai in ['giaoTanNoi', 'nhanTaiQuay', 'taiBan']
+        && request.resource.data.thanhToan in ['qr', 'tienMat']
+        && request.resource.data.cacMuc is list
+        && request.resource.data.cacMuc.size() > 0
+        && request.resource.data.cacMuc.size() <= 50;
+
+      // Khách chỉ được hủy khi quầy chưa pha và xác nhận thanh toán khi đơn
+      // đã sẵn sàng; nhân viên chuyển từng bước.
+      allow update: if chiDoiTrangThai() && (
+        (laChuDon() && (
+          doi('choXacNhan', 'daHuy')
+          || doi('sanSang', 'hoanTat')
+        ))
+        || (laNhanVien() && (
+          doi('choXacNhan', 'dangPha')
+          || doi('dangPha', 'sanSang')
+          || doi('sanSang', 'hoanTat')
+        ))
+      );
+
+      allow delete: if laChuDon()
+        && resource.data.trangThai in ['hoanTat', 'daHuy'];
+    }
+  }
+}

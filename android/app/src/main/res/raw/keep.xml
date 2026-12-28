@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng này chỉ được gọi bằng tên trong mã Dart nên phải giữ lại khi rút gọn APK -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_thong_bao"/>
