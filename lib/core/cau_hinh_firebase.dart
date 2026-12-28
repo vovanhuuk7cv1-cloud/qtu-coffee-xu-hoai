@@ -5,16 +5,19 @@ import 'package:flutter/foundation.dart';
 /// Các giá trị này không phải mật khẩu: dữ liệu được bảo vệ bằng Security
 /// Rules (tệp firestore.rules).
 ///
-/// Khi projectId còn để trống, ứng dụng tự chạy bằng dữ liệu thử nghiệm.
+/// Khi App ID của nền tảng đang chạy (Android hoặc Web) còn để trống, ứng dụng
+/// tự chạy bằng dữ liệu thử nghiệm.
 abstract final class CauHinhFirebase {
-  static const _projectId = '';
-  static const _soDuAn = ''; // project_number, còn gọi là messagingSenderId
-  static const _androidAppId = ''; // mobilesdk_app_id
-  static const _androidApiKey = '';
-  static const _webAppId = '';
-  static const _webApiKey = '';
+  static const _projectId = 'qtu-coffee';
+  static const _soDuAn =
+      '806288834076'; // project_number, còn gọi là messagingSenderId
+  static const _androidAppId =
+      '1:806288834076:android:534fa5e9a0796903d329d9'; // mobilesdk_app_id
+  static const _androidApiKey = 'AIzaSyCHPFeMWBk8tOG49W4ZIfEHSBaq83WHOUA';
+  static const _webAppId = '1:806288834076:web:913d76ec81e22c1cd329d9';
+  static const _webApiKey = 'AIzaSyAxHWnA7N5gj_R4i9BF7bem4YJ14OJRxbQ';
 
-  static bool get daCauHinh => _projectId.isNotEmpty;
+  static bool get daCauHinh => hienTai.appId.isNotEmpty;
 
   static FirebaseOptions get hienTai => const FirebaseOptions(
     projectId: _projectId,

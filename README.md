@@ -1,6 +1,6 @@
 # QTU Coffee xứ Hoài
 
-Ứng dụng Flutter đặt đồ uống tại quầy. Khi chưa cấu hình Firebase, ứng dụng chạy bằng dữ liệu thử nghiệm, không cần mạng. Cách nối Firebase nằm trong `FIREBASE.md`.
+Ứng dụng Flutter đặt đồ uống tại quầy. Ứng dụng đã nối với dự án Firebase `qtu-coffee`. Cách đổi dự án hoặc quay về dữ liệu thử nghiệm nằm trong `FIREBASE.md`.
 
 ## Chạy ứng dụng
 

@@ -1,6 +1,6 @@
 # Nối ứng dụng với Firebase
 
-Khi `lib/core/cau_hinh_firebase.dart` còn trống, ứng dụng chạy bằng dữ liệu thử nghiệm. Điền xong thì ứng dụng dùng Firebase.
+`lib/core/cau_hinh_firebase.dart` đã điền sẵn dự án `qtu-coffee`, nên ứng dụng dùng Firebase. Xóa trống App ID của nền tảng nào thì nền tảng đó chạy bằng dữ liệu thử nghiệm. Phần dưới dùng khi cần tạo dự án khác.
 
 ## Tạo dự án (làm một lần)
 
